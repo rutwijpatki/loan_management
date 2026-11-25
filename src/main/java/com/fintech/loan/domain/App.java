@@ -29,14 +29,14 @@ public class App {
         repo.save(new CarLoan(106L, amit, bd("600000"), bd("9.5"), 60, bd("700000")));
         System.out.println("Loans saved: " + repo.count());
 
-        repo.findById(101L).approve();
-        repo.findById(103L).approve();
-        repo.findById(105L).approve();
-        repo.findById(102L).reject();
-        repo.findById(106L).reject();
+        repo.findByIdOrThrow(101L).approve();
+        repo.findByIdOrThrow(103L).approve();
+        repo.findByIdOrThrow(105L).approve();
+        repo.findByIdOrThrow(102L).reject();
+        repo.findByIdOrThrow(106L).reject();
 
-        System.out.println("\nFind by id 103: " + repo.findById(103L));
-        System.out.println("Find by id 999: " + repo.findById(999L));   // null
+        System.out.println("\nFind by id 103: " + repo.findById(103L).map(Loan::toString).orElse("not found"));
+        System.out.println("Find by id 999: " + repo.findById(999L).map(Loan::toString).orElse("not found"));
 
         System.out.print("\nApproved loans: ");
         printIds(repo.findByStatus(LoanStatus.Approved));

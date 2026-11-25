@@ -4,12 +4,15 @@ import com.fintech.loan.exception.LoanNotFoundException;
 
 import java.math.BigDecimal;
 import java.util.*;
+import java.util.function.Predicate;
+import java.util.stream.Collectors;
 
 public class LoanRepository implements Repository<Loan, Long> {
 
     private final List<Loan> loans = new ArrayList<>();
     private final Map<Long, Loan> loansById = new HashMap<>();
 
+    // ---------- Save & find ----------
     @Override
     public void save(Loan loan) {
         if (loansById.containsKey(loan.getId())) {
@@ -20,28 +23,13 @@ public class LoanRepository implements Repository<Loan, Long> {
     }
 
     @Override
-    public Loan findybyID(Long aLong) {
-        return null;
-    }
-
-    @Override
-    public List<Loan> findall() {
-        return List.of();
-    }
-
-    @Override
-    public Loan findById(Long id) {
-        return loansById.get(id);
+    public Optional<Loan> findById(Long id) {
+        return Optional.ofNullable(loansById.get(id));      // no more null!
     }
 
     public Loan findByIdOrThrow(Long id) {
-        Loan loan = loansById.get(id);
-        if (loan == null) {
-            throw new LoanNotFoundException(id);
-        }
-        return loan;
+        return findById(id).orElseThrow(() -> new LoanNotFoundException(id));
     }
-    // =====================================================
 
     @Override
     public List<Loan> findAll() {
@@ -53,69 +41,76 @@ public class LoanRepository implements Repository<Loan, Long> {
         return loans.size();
     }
 
+    // ---------- Search with a Predicate (pass ANY condition) ----------
+    public List<Loan> findBy(Predicate<Loan> condition) {
+        return loans.stream().filter(condition).toList();
+    }
+
     public List<Loan> findByStatus(LoanStatus status) {
-        List<Loan> result = new ArrayList<>();
-        for (Loan loan : loans) {
-            if (loan.getStatus() == status) result.add(loan);
-        }
-        return result;
+        return findBy(loan -> loan.getStatus() == status);
     }
 
     public List<Loan> findByCustomerPan(String pan) {
-        List<Loan> result = new ArrayList<>();
-        for (Loan loan : loans) {
-            if (loan.getCustomer().getPan().equals(pan)) result.add(loan);
-        }
-        return result;
+        return findBy(loan -> loan.getCustomer().getPan().equals(pan));
     }
 
+    // ---------- Grouping & counting with Collectors ----------
     public Map<LoanStatus, List<Loan>> groupByStatus() {
-        Map<LoanStatus, List<Loan>> groups = new EnumMap<>(LoanStatus.class);
-        for (Loan loan : loans) {
-            if (!groups.containsKey(loan.getStatus())) {
-                groups.put(loan.getStatus(), new ArrayList<>());
-            }
-            groups.get(loan.getStatus()).add(loan);
-        }
-        return groups;
+        return loans.stream()
+                .collect(Collectors.groupingBy(Loan::getStatus,
+                        () -> new EnumMap<>(LoanStatus.class),
+                        Collectors.toList()));
     }
 
-    public Map<String, Integer> countByType() {
-        Map<String, Integer> counts = new TreeMap<>();
-        for (Loan loan : loans) {
-            String type = loan.getLoanType();
-            counts.put(type, counts.getOrDefault(type, 0) + 1);
-        }
-        return counts;
+    public Map<String, Long> countByType() {
+        return loans.stream()
+                .collect(Collectors.groupingBy(Loan::getLoanType, TreeMap::new, Collectors.counting()));
     }
 
     public Map<String, BigDecimal> totalPrincipalByCustomer() {
-        Map<String, BigDecimal> totals = new LinkedHashMap<>();
-        for (Loan loan : loans) {
-            String name = loan.getCustomer().getName();
-            BigDecimal current = totals.getOrDefault(name, BigDecimal.ZERO);
-            totals.put(name, current.add(loan.getPrincipal()));
-        }
-        return totals;
+        return loans.stream()
+                .collect(Collectors.groupingBy(loan -> loan.getCustomer().getName(),
+                        LinkedHashMap::new,
+                        Collectors.reducing(BigDecimal.ZERO, Loan::getPrincipal, BigDecimal::add)));
     }
 
+    // ---------- Sorting ----------
     public List<Loan> sortedByPrincipalDesc() {
-        List<Loan> copy = new ArrayList<>(loans);
-        copy.sort(Comparator.comparing(Loan::getPrincipal).reversed());
-        return copy;
+        return loans.stream()
+                .sorted(Comparator.comparing(Loan::getPrincipal).reversed())
+                .toList();
     }
 
+    // ---------- Removal (removeIf replaces the Iterator loop) ----------
     public int removeRejected() {
-        int removed = 0;
-        Iterator<Loan> it = loans.iterator();
-        while (it.hasNext()) {
-            Loan loan = it.next();
-            if (loan.getStatus() == LoanStatus.Rejected) {
-                it.remove();
-                loansById.remove(loan.getId());
-                removed++;
-            }
-        }
-        return removed;
+        int before = loans.size();
+        loans.removeIf(loan -> loan.getStatus() == LoanStatus.Rejected);
+        loansById.values().removeIf(loan -> loan.getStatus() == LoanStatus.Rejected);
+        return before - loans.size();
+    }
+
+    // ---------- NEW (Day 6) ----------
+    public BigDecimal totalPrincipal(Predicate<Loan> condition) {
+        return loans.stream()
+                .filter(condition)
+                .map(Loan::getPrincipal)
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
+    }
+
+    public Optional<Loan> findLargestLoan() {
+        return loans.stream().max(Comparator.comparing(Loan::getPrincipal));
+    }
+
+    public boolean hasPendingLoans() {
+        return loans.stream().anyMatch(loan -> loan.getStatus() == LoanStatus.Pending);
+    }
+
+    public List<String> customerNamesWithApprovedLoans() {
+        return loans.stream()
+                .filter(loan -> loan.getStatus() == LoanStatus.Approved)
+                .map(loan -> loan.getCustomer().getName())
+                .distinct()
+                .sorted()
+                .toList();
     }
 }

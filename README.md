@@ -35,6 +35,7 @@ calculates EMIs and tracks application status.
 - [x] Custom exception hierarchy: LoanAppException → DuplicateCustomer, LoanNotFound, InvalidLoanState, LoanEligibility
 - [x] Generic Repository<T, ID> interface implemented by LoanRepository
 - [x] CSV export with try-with-resources (checked IOException)
+- [x] Stream-based queries, Predicate search, Optional findById, Collectors.groupingBy
 
 ## Project Structure
 
@@ -54,6 +55,7 @@ ssrc/main/java/com/fintech/loan/
     ├── LoanNotFoundException.java
     ├── InvalidLoanStateException.java
     └── LoanEligibilityException.java
+    ├── Day6Demo.java and notes/system-design.md
 ```
 
 ## How to Run
@@ -82,6 +84,8 @@ Open in IntelliJ IDEA and run `App.java`.
   LoanAppException (RuntimeException), so callers can catch one type for all business errors.
   This maps directly to a global exception handler in Spring Boot.
 - **Generic Repository<T, ID>:** same shape as Spring Data's JpaRepository, so the move to JPA is easy.
+- **findById returns Optional:** forces callers to handle "not found" explicitly, matching
+    Spring Data's JpaRepository. findByIdOrThrow builds on it with orElseThrow.
 
 
 ## Author

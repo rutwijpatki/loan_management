@@ -36,6 +36,44 @@ calculates EMIs and tracks application status.
 - [x] Generic Repository<T, ID> interface implemented by LoanRepository
 - [x] CSV export with try-with-resources (checked IOException)
 - [x] Stream-based queries, Predicate search, Optional findById, Collectors.groupingBy
+- [x] JVM demo: heap/stack, pass-by-value, garbage collection, StackOverflowError
+
+## Domain Model
+
+```mermaid
+classDiagram
+    class Loan {
+        <<abstract>>
+        -Long id
+        -BigDecimal principal
+        -LoanStatus status
+        +approve()
+        +reject()
+        +calculateEmi() BigDecimal
+        +getLoanType()* String
+        +calculateProcessingFee()* BigDecimal
+    }
+    class Collateralized {
+        <<interface>>
+        +getCollateralValue() BigDecimal
+        +getLoanToValueRatio() BigDecimal
+    }
+    class Repository {
+        <<interface>>
+        +save(T)
+        +findById(ID) Optional~T~
+    }
+    Loan <|-- HomeLoan
+    Loan <|-- CarLoan
+    Loan <|-- PersonalLoan
+    Collateralized <|.. HomeLoan
+    Collateralized <|.. CarLoan
+    Loan --> Customer : belongs to
+    Loan --> LoanStatus
+    Repository <|.. LoanRepository
+    LoanRepository o-- Loan
+    CustomerRegistry o-- Customer
+```
 
 ## Project Structure
 
@@ -49,13 +87,13 @@ ssrc/main/java/com/fintech/loan/
 │   ├── LoanReportExporter.java  # CSV export, generic totals
 │   ├── InterviewTraps.java, Day5Demo.java
 │   └── App.java
+    ├── Day6Demo.java and notes/system-design.md
 └── exception/
     ├── LoanAppException.java    # Base (unchecked)
     ├── DuplicateCustomerException.java
     ├── LoanNotFoundException.java
     ├── InvalidLoanStateException.java
     └── LoanEligibilityException.java
-    ├── Day6Demo.java and notes/system-design.md
 ```
 
 ## How to Run

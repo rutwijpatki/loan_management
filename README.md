@@ -11,7 +11,7 @@ calculates EMIs and tracks application status.
 | Layer | Technology | Status |
 |---|---|---|
 | Language | Java 21 | ✅ In progress |
-| Database | Oracle SQL | ⏳ Planned |
+| Database | Oracle SQL | ✅ In progress |
 | Backend | Spring Boot, REST, JPA/Hibernate | ⏳ Planned |
 | Security | Spring Security + JWT | ⏳ Planned |
 | Frontend | Angular + TypeScript | ⏳ Planned |
@@ -25,7 +25,8 @@ calculates EMIs and tracks application status.
 - [x] Loan type hierarchy: abstract Loan → HomeLoan, PersonalLoan, CarLoan
 - [x] Collateralized interface with Loan-to-Value (LTV) calculation
 - [x] Type-specific rules: max tenure, processing fee, LTV limits
-- [ ] Oracle database schema
+- [x] Oracle database schema
+- [x] Seed data and practice queries in db/ (Oracle AI Database 26ai Free)
 - [ ] REST API for customers, loan products and applications
 - [ ] JWT login with roles: CUSTOMER, LOAN_OFFICER, ADMIN
 - [ ] Angular dashboard and loan application form
@@ -94,6 +95,10 @@ ssrc/main/java/com/fintech/loan/
     ├── LoanNotFoundException.java
     ├── InvalidLoanStateException.java
     └── LoanEligibilityException.java
+└── db/
+    ├── 01_schema.sql        # CUSTOMER, LOAN_PRODUCT, LOAN_APPLICATION
+    ├── 02_seed_data.sql     # Sample customers, products, applications
+    └── 03_day8_queries.sql  # SELECT / WHERE / ORDER BY / DISTINCT practice    
 ```
 
 ## How to Run
@@ -106,6 +111,12 @@ cd fintech-loan-management
 ```
 
 Open in IntelliJ IDEA and run `App.java`.
+
+### Database
+1. Install Oracle AI Database 26ai Free and connect to FREEPDB1 as SYSTEM.
+2. Create the app user: `CREATE USER loan_app ...` (see db/README or Day 8 notes).
+3. As loan_app, run `db/01_schema.sql`, then `db/02_seed_data.sql`.
+
 
 ## Design Decisions
 

@@ -27,6 +27,7 @@ calculates EMIs and tracks application status.
 - [x] Type-specific rules: max tenure, processing fee, LTV limits
 - [x] Oracle database schema
 - [x] Seed data and practice queries in db/ (Oracle AI Database 26ai Free)
+- [x] Loan workflow in SQL: approve/reject with UPDATE, archive with INSERT ... SELECT, NULL-safe queries
 - [ ] REST API for customers, loan products and applications
 - [ ] JWT login with roles: CUSTOMER, LOAN_OFFICER, ADMIN
 - [ ] Angular dashboard and loan application form
@@ -98,7 +99,9 @@ ssrc/main/java/com/fintech/loan/
 └── db/
     ├── 01_schema.sql        # CUSTOMER, LOAN_PRODUCT, LOAN_APPLICATION
     ├── 02_seed_data.sql     # Sample customers, products, applications
-    └── 03_day8_queries.sql  # SELECT / WHERE / ORDER BY / DISTINCT practice    
+    └── 03_day8_queries.sql  # SELECT / WHERE / ORDER BY / DISTINCT practice  
+    ├── 04_more_seed_data.sql     # More customers and applications (multi-row INSERT)
+    └── 05_day9_dml_practice.sql  # UPDATE/DELETE workflow, NULL handling (NVL, COALESCE)
 ```
 
 ## How to Run

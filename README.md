@@ -30,6 +30,7 @@ calculates EMIs and tracks application status.
 - [x] Loan workflow in SQL: approve/reject with UPDATE, archive with INSERT ... SELECT, NULL-safe queries
 - [x] JOIN queries: application + customer + product, anti-joins, self-join referrals
 - [x] SQL reports: applications by status/product/month, HAVING filters, ROLLUP totals, conditional aggregation
+- [x] Subqueries, EXISTS/NOT EXISTS, correlated queries and CTEs (customers with multiple applications, above-average loans)
 - [ ] REST API for customers, loan products and applications
 - [ ] JWT login with roles: CUSTOMER, LOAN_OFFICER, ADMIN
 - [ ] Angular dashboard and loan application form
@@ -106,6 +107,7 @@ ssrc/main/java/com/fintech/loan/
     └── 05_day9_dml_practice.sql  # UPDATE/DELETE workflow, NULL handling (NVL, COALESCE)
     └── 06_day10_joins.sql        # INNER / LEFT / SELF joins, outer-join trap, fees per loan
     └── 07_day11_reports.sql      # GROUP BY / HAVING / aggregates: portfolio reports
+    └── 08_day12_subqueries.sql   # Subqueries, EXISTS, correlated queries, CTEs
 ```
 
 ## How to Run

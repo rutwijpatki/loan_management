@@ -29,6 +29,7 @@ calculates EMIs and tracks application status.
 - [x] Seed data and practice queries in db/ (Oracle AI Database 26ai Free)
 - [x] Loan workflow in SQL: approve/reject with UPDATE, archive with INSERT ... SELECT, NULL-safe queries
 - [x] JOIN queries: application + customer + product, anti-joins, self-join referrals
+- [x] SQL reports: applications by status/product/month, HAVING filters, ROLLUP totals, conditional aggregation
 - [ ] REST API for customers, loan products and applications
 - [ ] JWT login with roles: CUSTOMER, LOAN_OFFICER, ADMIN
 - [ ] Angular dashboard and loan application form
@@ -104,6 +105,7 @@ ssrc/main/java/com/fintech/loan/
     ├── 04_more_seed_data.sql     # More customers and applications (multi-row INSERT)
     └── 05_day9_dml_practice.sql  # UPDATE/DELETE workflow, NULL handling (NVL, COALESCE)
     └── 06_day10_joins.sql        # INNER / LEFT / SELF joins, outer-join trap, fees per loan
+    └── 07_day11_reports.sql      # GROUP BY / HAVING / aggregates: portfolio reports
 ```
 
 ## How to Run

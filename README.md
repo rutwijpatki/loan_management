@@ -31,6 +31,11 @@ calculates EMIs and tracks application status.
 - [x] JOIN queries: application + customer + product, anti-joins, self-join referrals
 - [x] SQL reports: applications by status/product/month, HAVING filters, ROLLUP totals, conditional aggregation
 - [x] Subqueries, EXISTS/NOT EXISTS, correlated queries and CTEs (customers with multiple applications, above-average loans)
+- [x] Data integrity: primary/foreign keys, UNIQUE PAN and email, CHECK rules (PAN format, positive amounts, valid status)
+- [x] Sequences for automatic ID generation
+- [x] Indexes on foreign keys and the officer work-queue (status, applied_on)
+- [x] Audit trail table (loan_status_history) with transactional approve + log
+- [x] 15 interview-style SQL queries: window functions, top-N per group, running totals, LISTAGG
 - [ ] REST API for customers, loan products and applications
 - [ ] JWT login with roles: CUSTOMER, LOAN_OFFICER, ADMIN
 - [ ] Angular dashboard and loan application form
@@ -108,6 +113,9 @@ ssrc/main/java/com/fintech/loan/
     └── 06_day10_joins.sql        # INNER / LEFT / SELF joins, outer-join trap, fees per loan
     └── 07_day11_reports.sql      # GROUP BY / HAVING / aggregates: portfolio reports
     └── 08_day12_subqueries.sql   # Subqueries, EXISTS, correlated queries, CTEs
+    └── 09_day13_constraints.sql  # PK, FK, UNIQUE, CHECK constraints, sequences
+    ├── 10_day14_indexes_transactions.sql  # Indexes, audit table, COMMIT/ROLLBACK/SAVEPOINT
+    └── 11_day14_interview_queries.sql     # 15 interview-style queries
 ```
 
 ## How to Run
@@ -144,6 +152,9 @@ Open in IntelliJ IDEA and run `App.java`.
 - **Generic Repository<T, ID>:** same shape as Spring Data's JpaRepository, so the move to JPA is easy.
 - **findById returns Optional:** forces callers to handle "not found" explicitly, matching
     Spring Data's JpaRepository. findByIdOrThrow builds on it with orElseThrow.
+- **Validation in Java and in the database:** Java gives clear errors early; database constraints
+    guarantee integrity even for data that bypasses the application.
+- **No ON DELETE CASCADE on loans:** financial records must be kept for audit.
 
 
 ## Author

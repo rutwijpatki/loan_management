@@ -12,7 +12,7 @@ calculates EMIs and tracks application status.
 |---|---|---|
 | Language | Java 21 | ✅ In progress |
 | Database | Oracle SQL | ✅ In progress |
-| Backend | Spring Boot, REST, JPA/Hibernate | ⏳ Planned |
+| Backend | Spring Boot, REST, JPA/Hibernate | ✅ In progress|
 | Security | Spring Security + JWT | ⏳ Planned |
 | Frontend | Angular + TypeScript | ⏳ Planned |
 | DevOps | Docker, Docker Compose | ⏳ Planned |
@@ -47,6 +47,8 @@ calculates EMIs and tracks application status.
 - [x] CSV export with try-with-resources (checked IOException)
 - [x] Stream-based queries, Predicate search, Optional findById, Collectors.groupingBy
 - [x] JVM demo: heap/stack, pass-by-value, garbage collection, StackOverflowError
+- [x] Spring Boot backend: GET /api/health and GET /api/calculator/emi (constructor injection)
+- [x] Actuator health check at /actuator/health
 
 ## Domain Model
 
@@ -88,34 +90,55 @@ classDiagram
 ## Project Structure
 
 ```
-ssrc/main/java/com/fintech/loan/
-├── domain/
-│   ├── Customer.java, Loan.java, HomeLoan.java, CarLoan.java, PersonalLoan.java
-│   ├── Collateralized.java, LoanStatus.java
-│   ├── Repository.java          # Generic Repository<T, ID>
-│   ├── LoanRepository.java, CustomerRegistry.java
-│   ├── LoanReportExporter.java  # CSV export, generic totals
-│   ├── InterviewTraps.java, Day5Demo.java
-│   └── App.java
-    ├── Day6Demo.java and notes/system-design.md
-└── exception/
-    ├── LoanAppException.java    # Base (unchecked)
-    ├── DuplicateCustomerException.java
-    ├── LoanNotFoundException.java
-    ├── InvalidLoanStateException.java
-    └── LoanEligibilityException.java
-└── db/
-    ├── 01_schema.sql        # CUSTOMER, LOAN_PRODUCT, LOAN_APPLICATION
-    ├── 02_seed_data.sql     # Sample customers, products, applications
-    └── 03_day8_queries.sql  # SELECT / WHERE / ORDER BY / DISTINCT practice  
-    ├── 04_more_seed_data.sql     # More customers and applications (multi-row INSERT)
-    └── 05_day9_dml_practice.sql  # UPDATE/DELETE workflow, NULL handling (NVL, COALESCE)
-    └── 06_day10_joins.sql        # INNER / LEFT / SELF joins, outer-join trap, fees per loan
-    └── 07_day11_reports.sql      # GROUP BY / HAVING / aggregates: portfolio reports
-    └── 08_day12_subqueries.sql   # Subqueries, EXISTS, correlated queries, CTEs
-    └── 09_day13_constraints.sql  # PK, FK, UNIQUE, CHECK constraints, sequences
-    ├── 10_day14_indexes_transactions.sql  # Indexes, audit table, COMMIT/ROLLBACK/SAVEPOINT
-    └── 11_day14_interview_queries.sql     # 15 interview-style queries
+loan_management/
+├── src/main/java/com/fintech/loan/
+│   ├── LoanApplication.java         # Spring Boot entry point (@SpringBootApplication)
+│   ├── controller/                  # HTTP layer (REST endpoints)
+│   │   ├── HealthController.java    # GET /api/health
+│   │   └── EmiController.java       # GET /api/calculator/emi
+│   ├── service/                     # Business logic (Spring beans)
+│   │   └── EmiCalculator.java       # EMI formula, injected via constructor
+│   ├── domain/                      # Core Java model (Week 1)
+│   │   ├── Customer.java            # PAN validation, equals/hashCode by PAN
+│   │   ├── Loan.java                # Abstract base: EMI, approve/reject
+│   │   ├── HomeLoan.java, CarLoan.java, PersonalLoan.java
+│   │   ├── Collateralized.java      # Interface for secured loans (LTV)
+│   │   ├── LoanStatus.java          # PENDING, APPROVED, REJECTED
+│   │   ├── Repository.java          # Generic Repository<T, ID>
+│   │   ├── LoanRepository.java      # In-memory store with Streams + Optional
+│   │   ├── CustomerRegistry.java    # Customers by unique PAN
+│   │   ├── LoanReportExporter.java  # CSV export, generic totals
+│   │   ├── InterviewTraps.java      # Runnable Java interview traps
+│   │   ├── DayVDemo.java, Day6Demo.java, JVMDemo.java   # Practice demos
+│   │   └── App.java                 # Week 1 demo runner
+│   └── exception/                   # Custom unchecked exceptions
+│       ├── LoanAppException.java    # Base class
+│       ├── DuplicateCustomerException.java
+│       ├── LoanNotFoundException.java
+│       ├── InvalidLoanStateException.java
+│       └── LoanEligibilityException.java
+├── src/main/resources/
+│   └── application.properties       # App name, version, port, Actuator
+├── src/test/java/com/fintech/loan/
+│   └── LoanApplicationTests.java    # Checks the Spring context starts
+├── db/                              # Oracle scripts: run 01 → 11 in order
+│   ├── 01_schema.sql                # CUSTOMER, LOAN_PRODUCT, LOAN_APPLICATION
+│   ├── 02_seed_data.sql             # Sample data
+│   ├── 03_day8_queries.sql          # SELECT / WHERE / ORDER BY
+│   ├── 04_more_seed_data.sql        # More customers and applications
+│   ├── 05_day9_dml_practice.sql     # UPDATE / DELETE workflow, NULL handling
+│   ├── 06_day10_joins.sql           # INNER / LEFT / SELF joins
+│   ├── 07_day11_reports.sql         # GROUP BY / HAVING reports
+│   ├── 08_day12_subqueries.sql      # Subqueries, EXISTS, CTEs
+│   ├── 09_day13_constraints.sql     # PK, FK, UNIQUE, CHECK, sequences
+│   ├── 10_day14_indexes_transactions.sql  # Indexes, audit table, transactions
+│   └── 11_day14_interview_queries.sql     # 15 interview-style queries
+├── notes/
+│   └── system-design.md             # System design study notes
+├── pom.xml                          # Maven build (Spring Boot)
+├── mvnw, mvnw.cmd                   # Maven Wrapper
+└── README.md
+```
 ```
 
 ## How to Run
@@ -128,6 +151,11 @@ cd fintech-loan-management
 ```
 
 Open in IntelliJ IDEA and run `App.java`.
+
+### Backend
+Run `LoanApplication` in IntelliJ, or from the project folder:
+`mvnw.cmd spring-boot:run` (Windows) / `./mvnw spring-boot:run` (Mac/Linux).
+Then open http://localhost:8080/api/health
 
 ### Database
 1. Install Oracle AI Database 26ai Free and connect to FREEPDB1 as SYSTEM.
